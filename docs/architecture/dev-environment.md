@@ -1,0 +1,82 @@
+---
+title: Development environment
+summary: How the project runs on a developer's machine — docker compose as the single entry point, and what the host needs.
+layer: architecture
+status: implemented
+milestone: foundation
+priority: must
+components: [dev-environment]
+tags: [docker, compose, local-dev]
+related:
+  - architecture/decisions/BASE-0003-docker-compose-as-entry-point.md
+  - architecture/decisions/PYCHK-0001-prebuilt-python-checks.md
+  - architecture/docs-tooling.md
+  - guides/contributor-setup.md
+---
+
+# Development environment
+
+Everything runs through **docker compose**, defined in `compose.yaml` at the repo root: documentation now, and the project's own services and tools as they are added.
+CI uses the same images.
+Rationale: [BASE-0003](decisions/BASE-0003-docker-compose-as-entry-point.md) (an [architecture decision record](../meta/glossary.md#adr)).
+
+## Host requirements
+
+| Tool | Required | Why |
+| -- | -- | -- |
+| Docker Engine + Compose v2 | yes | Runs everything. |
+| git | yes | Source and doc versions. |
+| `prek` | yes, for contributors | Commit hooks ([quality-gate.md](quality-gate.md)). |
+
+## Dependency cooldown
+
+The project's `pyproject.toml` sets two keys under `[tool.uv]` ([PYCHK-0001](decisions/PYCHK-0001-prebuilt-python-checks.md)):
+
+```toml
+[tool.uv]
+required-version = ">=0.13.7"
+exclude-newer = "14 days"
+```
+
+- `exclude-newer = "14 days"`: `uv lock` takes only package versions uploaded to the index at least 14 days before it resolves, for direct and transitive dependencies ([uv docs at tag 0.13.7, "Dependency cooldowns"](https://github.com/astral-sh/uv/blob/0.13.7/docs/concepts/resolution.md#dependency-cooldowns)).
+  `uv.lock` records the span (`exclude-newer-span = "P14D"` under `[options]`), not a date, so `uv lock --check` stays satisfied as time passes; `uv` resolves again only on `--upgrade`, `--refresh` or a changed requirement.
+  Whatever installs from the lock (`uv sync`, the project's containers, CI) gets what the lock holds.
+- `required-version = ">=0.13.7"`: 0.13.7 is the `uv` version the commit hooks pin, with which the cooldown was checked.
+  An older `uv`, from 0.9.17 on, stops with `uv`'s version error instead of locking.
+  `uv` before 0.9.17 cannot read the span: it only warns that it cannot parse `pyproject.toml`'s settings, ignores the floor with them, and locks without the cooldown; the `uv-lock` commit hook ([quality-gate.md](quality-gate.md#prek-on-commit)) then reports the lock as out of date.
+
+The lock is written with the `uv` that the `uv-lock` hook pins, so `uv` on the host stays optional: `prek exec uv-lock -- uv lock`.
+The same form runs any other `uv` command, such as `prek exec uv-lock -- uv lock --upgrade`.
+A new project writes its first lock this way, after setting `requires-python` in `pyproject.toml` to its Python version; the `uv-lock` hook fails until `uv.lock` exists.
+
+A release needed sooner (a security fix, or a requirement only a newer version meets) is let through for its package alone with an `exclude-newer-package` entry under `[tool.uv]` that gives a shorter duration, e.g. `exclude-newer-package = { setuptools = "2 days" }`, not `false`, which would lift the cooldown for that package for good.
+The entry is removed in the first `uv lock --upgrade` after that release is older than 14 days.
+Nothing removes it automatically; exemptions are rare enough to track by hand.
+
+## Services
+
+| Service | Profile | Purpose |
+| -- | -- | -- |
+| `docs` | `docs` (run-once) | Any `docspecsite` command, e.g. `docker compose run --rm docs list --status specified`; built from `docspecsite`'s repo at the pinned tag ([docs-tooling.md](docs-tooling.md#version)). |
+| `docs-check` | `docs` (run-once) | `docspecsite check` |
+| `docs-build` | `docs` (run-once) | `docspecsite build` → `./site` |
+| `docs-serve` | `docs` | Pinned official Caddy image (`caddy:2.11.8`) serving `./site` with `docker/docs-serve/Caddyfile`, published on the host as **`127.0.0.1:8071`**. |
+
+`docs-serve` takes `./site` and the Caddyfile from the repo mounted read-only, so Docker never creates a root-owned `./site`, and an edited Caddyfile is picked up after a restart.
+It sends pages with `Cache-Control: no-cache`, so a normal reload shows a rebuilt site.
+
+A project adds its own services (application, database, tools) to the same file.
+
+Conventions:
+
+- The repo is bind-mounted at `/repo` in tool containers; generated output is written to gitignored directories (`site/`, `.docspecsite-cache/`).
+- Containers run as the host user's UID/GID (`user: "${UID:-1000}:${GID:-1000}"`) so generated files are not root-owned.
+  bash and zsh do not export `UID`, and bash has no `GID`, so without them every container runs as 1000:1000.
+  Set them once in `.env` (gitignored): `printf 'UID=%s\nGID=%s\n' "$(id -u)" "$(id -g)" >> .env`.
+- Configuration via `.env` (gitignored) with a committed `.env.example`, once there is configuration.
+- Run-once tools use `docker compose run --rm <service>`; long-running ones `docker compose up`.
+- Machine-specific changes go in a `compose.override.yaml`, which compose loads automatically and git ignores; for example, to build `docspecsite` from a local checkout instead of its git tag, override `services.docs.build.context`.
+
+## See also
+
+- [docs-tooling.md](docs-tooling.md) — docs commands.

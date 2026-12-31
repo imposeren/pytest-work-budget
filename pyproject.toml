@@ -1,0 +1,25 @@
+[project]
+name = "pytest-work-budget"
+# A placeholder until the build takes the version from the git tag (docs/architecture/versioning.md).
+version = "0.0.0"
+description = "Limits how much work code does in pytest tests, by counting calls and subprocesses instead of measuring time."
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pyrefly==1.4.0",
+    "ruff==0.17.3",
+]
+
+[tool.uv]
+required-version = ">=0.13.7"
+exclude-newer = "14 days"
+
+[tool.ruff]
+# Rules come from ruff-base.toml; what a project may set here: docs/architecture/ruff-rules.md.
+extend = "ruff-base.toml"
+
+[tool.pyrefly]
+preset = "strict"

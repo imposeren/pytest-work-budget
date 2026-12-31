@@ -1,0 +1,67 @@
+# Commit hooks, run by prek. See docs/architecture/quality-gate.md.
+# mdformat, docs-check, Ruff, uv, Pyrefly run in environments prek creates; docs-check comes
+# from docspecsite's repo, pinned to the same tag as compose.yaml.
+# commit-msg: for checks a project adds that skip `wip:` commits (docs/architecture/quality-gate.md).
+# Such a hook gets no file names, so it checks the whole project and needs `always_run: true`.
+# `prek run` leaves out commit-msg hooks, so CI runs such a check as a step of its own.
+default_install_hook_types: [pre-commit, commit-msg]
+# Hooks without `stages` run on the commit and by hand, not again at commit-msg.
+default_stages: [pre-commit, manual]
+repos:
+  - repo: builtin
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.3 # keep equal to the ruff pin in pyproject.toml
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 0.13.7
+    hooks:
+      - id: uv-lock
+        args: [--check]
+
+  - repo: https://github.com/pyrefly-org/pyrefly-pre-commit
+    rev: 1.4.0 # keep equal to the pyrefly pin
+    hooks:
+      # Sees only the standard library and the project's own code: its environment holds
+      # Pyrefly alone. Once the project has third-party dependencies, switch it to
+      # `language: system` with the project's own Pyrefly (the pin in pyproject.toml),
+      # which runs where those dependencies are installed, on the host or in a container.
+      - id: pyrefly-check
+
+  - repo: https://github.com/hukkin/mdformat
+    rev: 1.0.0
+    hooks:
+      - id: mdformat
+        # Not docs: templates hold <placeholder> text that mdformat would escape, and a
+        # branch's working notes never reach the default branch.
+        exclude: ^(docs/meta/templates|notes)/
+        additional_dependencies:
+          - mdformat-gfm==1.0.0
+          - mdformat-frontmatter==2.2.0
+
+  - repo: local
+    hooks:
+      - id: no-fixed-config-dir
+        name: config directory via $CLAUDE_CONFIG_DIR
+        language: pygrep
+        entry: '(?<!:-)(~|\$HOME)/\.claude(/|\b)'
+        types: [text]
+        # A branch's working notes never reach the default branch, and they often quote
+        # the default config folder as a fact about another tool.
+        exclude: ^(\.pre-commit-config\.yaml|notes/.*)$
+
+  - repo: https://github.com/imposeren/docspecsite
+    rev: v0.14.0 # keep equal to the tag in compose.yaml
+    hooks:
+      # Runs on every commit, whatever is staged: docspecsite's
+      # docs/architecture/distribution.md ("prek hook") says why.
+      - id: docs-check

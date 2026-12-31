@@ -1,0 +1,20 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: v0.24.0
+_src_path: https://github.com/imposeren/docs-driven-template.git
+adr_prefix: PWB
+docspecsite_version: v0.14.0
+has_design_review_note: true
+languages:
+- python
+other_languages: ''
+project_description: A pytest plugin that limits how much work code does, by counting
+    calls and subprocesses instead of measuring time.
+project_name: pytest-work-budget
+python_checks:
+- ruff
+- pyrefly
+- uv-cooldown
+python_language_server: pyrefly
+repo_url: https://github.com/imposeren/pytest-work-budget
+spec_writer_effort: ''
+spec_writer_model: ''

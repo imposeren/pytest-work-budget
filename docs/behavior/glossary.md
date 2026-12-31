@@ -1,0 +1,18 @@
+---
+title: Glossary — product terms
+summary: Plain-language meanings of the words used to describe the product.
+layer: behavior
+status: draft
+components: []
+tags: [glossary]
+related:
+  - meta/glossary.md
+  - architecture/glossary.md
+---
+
+# Glossary — product terms
+
+Plain-language meanings of product words.
+Developer terms are in [architecture/glossary.md](../architecture/glossary.md); documentation terms in [meta/glossary.md](../meta/glossary.md).
+
+<!-- Entries follow meta/authoring.md, "Terms and abbreviations" and "Two columns are a list". -->

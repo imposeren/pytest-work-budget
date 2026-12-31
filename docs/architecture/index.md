@@ -1,0 +1,37 @@
+---
+title: Architecture
+summary: Technical overview of the project — its solution strategy and the entry point to its technical design.
+layer: architecture
+status: specified
+components: []
+tags: [overview, architecture]
+related:
+  - behavior/index.md
+  - architecture/decisions/index.md
+---
+
+# Architecture
+
+So far the architecture layer covers the **project's own machinery**: how documentation is checked and built, how quality is gated, how developers run things, and how releases are versioned.
+The **application architecture** is added as behavior and scenario docs are written, at the paths that [meta/structure.md](../meta/structure.md#mirrored-paths) gives an architecture doc.
+
+## Solution strategy
+
+- **Documentation first.**
+  Docs are the spec; code follows ([meta/](../meta/index.md)).
+- **Docker everywhere.**
+  Every task — dev, tests, docs, CI steps — runs in containers defined in the repo ([dev-environment.md](dev-environment.md)).
+- **Few dependencies in custom tooling.**
+  Reach for an established library before writing code; keep custom scripts small.
+
+## Docs in this folder
+
+- [Docs tooling](docs-tooling.md) — How docs are checked, rendered with per-doc history, and served, by `docspecsite`.
+- [Quality gate](quality-gate.md) — How every change is checked: the review against its spec, commit hooks and CI.
+- [Ruff rules](ruff-rules.md) — The Ruff rules every Python file is checked against, and how the project adapts them.
+- [Development environment](dev-environment.md) — docker compose as the single entry point, and what the host needs.
+- [Versioning and releases](versioning.md) — Release versions (SemVer tied to the public interface) and where they are defined.
+- [Architecture decision records](decisions/index.md) — Architecture decision records ([ADRs](../meta/glossary.md#adr)).
+- [Components](components.md) — The list of components (front-matter values and path segments).
+- [Review checklist](review-checklist.md) — draft: kinds of change that need a step no tool can detect, with what each requires.
+- [Glossary — technical terms and tools](glossary.md) — Technical terms and tools.

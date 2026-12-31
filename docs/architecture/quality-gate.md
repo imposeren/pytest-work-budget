@@ -1,0 +1,71 @@
+---
+title: Quality gate
+summary: How every change is checked on its way in — the review against its spec, commit hooks and CI.
+layer: architecture
+status: specified
+milestone: foundation
+priority: must
+components: [quality-gate]
+tags: [quality, git-hooks, review, agents]
+related:
+  - architecture/decisions/BASE-0002-quality-gate-no-mistakes-and-prek.md
+  - architecture/decisions/BASE-0004-mdformat-for-markdown.md
+  - architecture/decisions/PYCHK-0001-prebuilt-python-checks.md
+  - architecture/ruff-rules.md
+  - architecture/docs-tooling.md
+  - guides/contributor-setup.md
+---
+
+# Quality gate
+
+Changes pass three checkpoints: **review** before they are committed, **`prek`** hooks when committing (seconds, deterministic), and **CI** after the push.
+Rationale: [BASE-0002](decisions/BASE-0002-quality-gate-no-mistakes-and-prek.md) (an [architecture decision record](../meta/glossary.md#adr)).
+
+## prek (on commit)
+
+[prek](https://github.com/j178/prek), a fast drop-in reimplementation of `pre-commit`, runs these checks on every commit.
+[`.pre-commit-config.yaml`](../../.pre-commit-config.yaml) says what each hook runs and for which files, and [prek's docs](https://prek.j178.dev/) how it works.
+
+| Hook | Checks |
+| -- | -- |
+| `docs-check` | The docs' front matter, links, indexes and vocabulary ([docs-tooling.md](docs-tooling.md)). |
+| `mdformat` | Consistent Markdown, never re-wrapping lines ([BASE-0004](decisions/BASE-0004-mdformat-for-markdown.md)). |
+| `no-fixed-config-dir` | The Claude Code config directory is written as `${CLAUDE_CONFIG_DIR:-~/.claude}`, never as a fixed path. |
+| standard hygiene | Whitespace, YAML validity and large files. |
+| `ruff-check`, `ruff-format` | Python style and common bugs ([ruff-rules.md](ruff-rules.md), [PYCHK-0001](decisions/PYCHK-0001-prebuilt-python-checks.md)). |
+| `pyrefly-check` | Python types ([PYCHK-0001](decisions/PYCHK-0001-prebuilt-python-checks.md)). |
+| `uv-lock` | `uv.lock` matches `pyproject.toml`, dependency cooldown included ([dev-environment.md](dev-environment.md#dependency-cooldown)). |
+
+A project adds the hooks for its other languages and tools (linters, formatters, type checkers) next to these, with an ADR for each tool choice.
+
+The host needs only `prek`: every hook runs in an environment that `prek` creates.
+Once the project has third-party dependencies, `pyrefly-check` moves to the project's own Pyrefly, as its comment in `.pre-commit-config.yaml` says, and then runs where those dependencies are installed.
+A rebase does not run the hooks, so after one `prek run --from-ref <base> --to-ref HEAD` checks every file the branch changed.
+
+Tests do not run on a commit: work in progress is committed often, and a test run would slow down each of those commits.
+Run them by hand: the tests of what changed when a piece of work is done, and the full suite before a branch is merged.
+
+Commits whose message starts with `wip:` (work in progress) can get lighter handling by the hooks, such as skipping slow checks.
+The template ships no such check.
+A project that adds one makes it a `commit-msg` hook, since only that stage sees the message: it skips a `wip:` commit and runs on every other one.
+It checks the whole project, and CI runs it as a step of its own.
+The comments in `.pre-commit-config.yaml` say why.
+
+## Review (before commit)
+
+Every change is reviewed against the docs it implements before it is committed: does the code do what its `specified` docs say, are statuses honest (`specified` → `implemented`), and does nothing contradict an `implemented` doc ([agents/working-from-specs.md](../agents/working-from-specs.md)).
+Agent work gets two agent reviews, each in a fresh context: a spec review against the docs it implements, and a code review of the code itself (in Claude Code, `/code-review` or an equivalent review skill), as [step 6 of implementing a doc](../agents/working-from-specs.md#implementing-a-specified-doc) describes; then the maintainer's review.
+Nothing is committed before all of them.
+The spec review and the maintainer's review also read the project's [review checklist](review-checklist.md) of steps no tool can detect.
+A change that alters behavior is also checked live — the changed command or endpoint is run and its output inspected — not only through its tests.
+
+Pushing goes straight to `origin`; there is no separate push gate.
+
+## CI (after push)
+
+CI re-runs the `prek` hooks and the tests on every push, as the backstop for anything committed without them.
+The CI system is the project's own choice, recorded in an ADR.
+
+## See also
+
+- [docs-tooling.md](docs-tooling.md) — the `docspecsite check` command.
