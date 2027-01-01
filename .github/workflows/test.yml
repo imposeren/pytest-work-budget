@@ -1,0 +1,83 @@
+# The checks of every push to main and every pull request. A release runs them too: release.yml calls
+# this workflow and uploads the package that it built. See docs/architecture/quality-gate.md.
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+# Each job gets only what it needs.
+permissions: {}
+
+jobs:
+  package:
+    name: Build and check the package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # hatch-vcs reads the version from the tags
+          persist-credentials: false
+      # Hands the package over as the artifact `Packages`.
+      - uses: hynek/build-and-inspect-python-package@67230f7b8410ae0052b39c1efc89d89fff43ff10 # v3.0.2
+
+  hooks:
+    name: Commit hooks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Runs `prek run --all-files`, which leaves out the type check and the tests. The job `tests` runs them.
+      - uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
+        with:
+          prek-version: latest-known # the version that the pinned action knows, not the newest one
+
+  # Tests the built wheel, unlike the services in compose.yaml, which test the source.
+  tests:
+    name: Tests on Python ${{ matrix.python }}
+    needs: [package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keep the pairs equal to the test services in compose.yaml.
+        include:
+          - python: "3.12"
+            pytest-group: pytest-oldest
+            type-check: true
+          - python: "3.14"
+            pytest-group: pytest-newest
+            type-check: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.7" # keep equal to the rev of uv-pre-commit in .pre-commit-config.yaml
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Packages
+          path: dist
+      - name: Install the locked packages and the built wheel
+        run: |
+          uv sync --frozen --no-install-project --group "$PYTEST_GROUP"
+          uv pip install --no-deps dist/*.whl
+        env:
+          PYTEST_GROUP: ${{ matrix.pytest-group }}
+      # `--no-sync` keeps uv from installing the source over the wheel.
+      - name: Tests
+        run: uv run --no-sync pytest
+      - name: Type check
+        if: ${{ !cancelled() && matrix.type-check }}
+        run: uv run --no-sync pyrefly check

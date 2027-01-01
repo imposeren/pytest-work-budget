@@ -1,9 +1,9 @@
 # The test image: Python (installed by uv), the packages of uv.lock and the package itself, installed editable.
 # compose.yaml builds it once for each tested pair of a Python and a pytest version. See docs/architecture/dev-environment.md.
-# Keep the uv version equal to the rev of uv-pre-commit in .pre-commit-config.yaml.
+# Keep the uv version equal to the rev of uv-pre-commit in .pre-commit-config.yaml, as .github/workflows/test.yml does.
 FROM ghcr.io/astral-sh/uv:0.13.7-debian-slim AS tests
 
-# No default: the tested versions are listed in compose.yaml only.
+# No default: the tested versions are listed in compose.yaml, and in .github/workflows/test.yml for CI.
 ARG PYTHON_VERSION
 # The dependency group of pyproject.toml that holds the pytest version.
 ARG PYTEST_GROUP

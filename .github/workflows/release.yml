@@ -1,0 +1,43 @@
+# Uploads a release to PyPI when its tag is pushed. See docs/guides/release-a-version.md.
+name: release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+# Each job gets only what it needs.
+permissions: {}
+
+jobs:
+  test:
+    name: Checks
+    permissions:
+      contents: read
+    uses: ./.github/workflows/test.yml
+
+  deploy:
+    name: Upload to PyPI
+    needs: [test]
+    if: github.repository == 'imposeren/pytest-work-budget'
+    runs-on: ubuntu-latest
+    # PyPI accepts an upload only from this repo, workflow file and environment.
+    environment: pypi
+    permissions:
+      id-token: write # lets the job identify itself to PyPI
+    steps:
+      # The files that the called workflow built and tested.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Packages
+          path: dist
+      # The build takes the version from Git, which can find another tag on the same commit.
+      - name: Check that the package has the version of the tag
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          for file in "pytest_work_budget-$version-py3-none-any.whl" "pytest_work_budget-$version.tar.gz"; do
+            if [ ! -f "dist/$file" ]; then
+              echo "::error::The tag $GITHUB_REF_NAME needs $file, but the build made:" dist/*
+              exit 1
+            fi
+          done
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
