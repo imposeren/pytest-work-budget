@@ -23,7 +23,7 @@ The version describes compatibility of the project's **public interface**: whate
 
 The part a release bumps:
 
-- **MAJOR**: the public interface changes incompatibly (something is removed or renamed, an input becomes required, an output changes shape).
+- **MAJOR**: the public interface changes incompatibly (something is removed or renamed, an input becomes required, or an output changes shape).
 - **MINOR**: new features, including backward-compatible additions to the interface.
 - **PATCH**: fixes and internal changes with no new features and an unchanged interface.
 
@@ -36,4 +36,4 @@ Before `v1.0.0`, the interface is not considered stable: incompatible changes bu
 - The build derives the version from the tag, so what it builds reports the same version.
   [PWB-0003](decisions/PWB-0003-hatchling-with-hatch-vcs.md) names the tool that does it, and the one exception.
 - Builds from untagged commits get a development version.
-  It is derived from the commit id and, once a release tag exists, from the last tag.
+  It is derived from the commit ID and, once a release tag exists, from the last tag.

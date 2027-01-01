@@ -1,6 +1,6 @@
 [project]
 name = "pytest-work-budget"
-# The build takes the version from the Git tag (docs/architecture/versioning.md).
+# The build takes the version from the Git tag (`docs/architecture/versioning.md`).
 dynamic = ["version"]
 description = "Limits how much work code does in pytest tests, by counting calls and subprocesses instead of measuring time."
 readme = "README.md"
@@ -41,7 +41,7 @@ exclude-newer = "14 days"
 conflicts = [[{group = "pytest-oldest"}, {group = "pytest-newest"}]]
 
 [tool.ruff]
-# Rules come from ruff-base.toml; what a project may set here: docs/architecture/ruff-rules.md.
+# Rules come from `ruff-base.toml`. What a project may set here is in `docs/architecture/ruff-rules.md`.
 extend = "ruff-base.toml"
 
 [tool.pyrefly]

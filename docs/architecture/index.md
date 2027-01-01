@@ -31,7 +31,7 @@ The other docs of this layer cover [the public interface](public-interface.md) a
   Docs are the spec, and code follows them ([meta/](../meta/index.md)).
 - **Docker for the project's services and tools.**
   The docs tools, the tests and the project's own services run in containers defined in the repo ([dev-environment.md](dev-environment.md)).
-  The commit hooks run with `prek` on the host ([BASE-0002](decisions/BASE-0002-quality-gate-no-mistakes-and-prek.md)).
+  What runs on the host instead, such as the commit hooks, is in [dev-environment.md](dev-environment.md#host-requirements).
 - **Few dependencies in custom tooling.**
   Reach for an established library before writing code, and keep custom scripts small.
 
@@ -40,7 +40,7 @@ The other docs of this layer cover [the public interface](public-interface.md) a
 - [Counting and judging](counting.md) — How counters run while a block is open, and how budgets and growth tests judge the counts.
 - [The public interface](public-interface.md) — What the projects that use the package can rely on.
 - [Docs tooling](docs-tooling.md) — How docs are checked, rendered with per-doc history, and served, by `docspecsite`.
-- [Quality gate](quality-gate.md) — How every change is checked: the review against its spec, commit hooks and the full checks before a release.
+- [Quality gate](quality-gate.md) — How every change is checked on its way into the project, by people, agents and automatic checks.
 - [Ruff rules](ruff-rules.md) — The Ruff rules every Python file is checked against, and how the project adapts them.
 - [Development environment](dev-environment.md) — Docker Compose as the single entry point, and what the host needs.
 - [Versioning and releases](versioning.md) — Release versions (SemVer tied to the public interface) and where they are defined.

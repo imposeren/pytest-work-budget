@@ -14,8 +14,8 @@ Documentation terms (ADR, layer, status…) are in [meta/glossary.md](../meta/gl
 
 - **Audit event**: a notice that Python sends to audit hooks when code does something of interest, such as starting a process ([PWB-0002](decisions/PWB-0002-audit-hook-for-subprocesses.md)).
 - **Caddy**: a web server and reverse proxy that serves the built docs site locally as `docs-serve` ([dev-environment.md](dev-environment.md)).
-- **CI**: Continuous Integration, the automatic checks and builds on every push or pull request ([quality-gate.md](quality-gate.md#ci-after-push)).
-- **Docker Compose**: the tool that defines and runs multi-container setups from `compose.yaml`, and the project's single entry point for running anything ([dev-environment.md](dev-environment.md)).
+- **CI**: Continuous Integration, the automatic checks and builds on every push or pull request, which a project usually adds later ([quality-gate.md](quality-gate.md#ci-after-push)).
+- **Docker Compose**: the tool that defines and runs multi-container setups from `compose.yaml`, and the project's single entry point for running its services and tools ([dev-environment.md](dev-environment.md)).
 - **`docspecsite`**: the docs tool that checks, lists and renders docs with per-doc history, kept in its own repo and pinned to a version here ([docs-tooling.md](docs-tooling.md)).
 - **Hatchling**: the build backend that turns the repo into an installable package ([PWB-0003](decisions/PWB-0003-hatchling-with-hatch-vcs.md)).
 - **`mdformat`**: a Markdown formatter (Python) that normalizes formatting without re-wrapping lines ([quality-gate.md](quality-gate.md#prek-on-commit)).

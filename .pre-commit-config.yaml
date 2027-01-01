@@ -1,12 +1,13 @@
-# Commit hooks, run by prek. See docs/architecture/quality-gate.md.
-# mdformat, docs-check, Ruff and uv run in environments prek creates. docs-check comes
-# from docspecsite's repo, pinned to the same tag as compose.yaml.
+# Commit hooks, run by `prek`. See `docs/architecture/quality-gate.md`.
+# `mdformat`, `docs-check`, Ruff and `uv` run in environments `prek` creates. `docs-check` comes
+# from `docspecsite`'s repo, pinned to the same tag as `compose.yaml`.
 # Pyrefly runs in a test container, which has the project's packages.
-# commit-msg: for checks that skip `wip:` commits (docs/architecture/quality-gate.md).
+# `commit-msg`: for checks that skip `wip:` commits (`docs/architecture/quality-gate.md`).
 # Such a hook gets no file names, so it checks the whole project and needs `always_run: true`.
-# `prek run` leaves out commit-msg hooks, so such a check also gets an entry in the `manual` stage.
+# `prek run` leaves out `commit-msg` hooks, so such a check also gets an entry in the `manual` stage,
+# which the full checks run (`docs/guides/contributor-setup.md`).
 default_install_hook_types: [pre-commit, commit-msg]
-# Hooks without `stages` run on the commit and by hand, not again at commit-msg.
+# Hooks without `stages` run on the commit and by hand, not again at `commit-msg`.
 default_stages: [pre-commit, manual]
 repos:
   - repo: builtin
@@ -33,7 +34,7 @@ repos:
     rev: 1.0.0
     hooks:
       - id: mdformat
-        # Not docs: templates hold <placeholder> text that mdformat would escape, and a
+        # Not docs: templates hold <placeholder> text that `mdformat` would escape, and a
         # branch's working notes never reach the default branch.
         exclude: ^(docs/meta/templates|notes)/
         additional_dependencies:
@@ -88,8 +89,8 @@ repos:
         exclude: ^(\.pre-commit-config\.yaml|notes/.*)$
 
   - repo: https://github.com/imposeren/docspecsite
-    rev: v0.14.0 # keep equal to the tag in compose.yaml
+    rev: v0.15.0 # keep equal to the tag in `compose.yaml`
     hooks:
-      # Runs on every commit, whatever is staged: docspecsite's
-      # docs/architecture/distribution.md ("prek hook") says why.
+      # Runs on every commit, whatever is staged: `docspecsite`'s
+      # `docs/architecture/distribution.md` ("prek hook") says why.
       - id: docs-check

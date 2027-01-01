@@ -22,7 +22,7 @@ Where docs and code disagree, the docs say what the code should become (see [lif
 Documentation is organized in parallel **layers**.
 Each one describes the same system from a different angle, and each has its own overview (`index.md`) with deeper docs below it.
 
-- [Documentation method](meta/index.md) — How documentation itself works: structure, front matter, linking, versioning.
+- [Documentation method](meta/index.md) — How documentation itself works: structure, front matter, linking and versioning.
 - [Architecture](architecture/index.md) — Technical design, infrastructure, and recorded decisions ([ADRs](meta/glossary.md#adr) — architecture decision records).
 - [Guides](guides/index.md) — Step-by-step procedures: how to do common development and operations tasks.
 - [Usage by Agents](agents/index.md) — How AI agents work in this project, and how Claude Code is set up.
@@ -48,5 +48,5 @@ Where a doc of the method speaks of behavior, scenario or UI docs, this section 
 - **Doing a specific task (setup, migration, release…):** [guides/](guides/index.md).
 - **Writing or changing docs:** [meta/](meta/index.md).
 - **Unfamiliar term?**
-  See the glossaries: [docs](meta/glossary.md), [technical](architecture/glossary.md).
-- **AI agent:** start with [agents/](agents/index.md), and read only as deep as your task needs.
+  See the glossaries: [docs](meta/glossary.md) and [technical](architecture/glossary.md).
+- **AI agent:** start at [agents/](agents/index.md), and read only as deep as your task needs.
