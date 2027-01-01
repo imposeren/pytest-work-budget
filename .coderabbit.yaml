@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://www.coderabbit.ai/integrations/schema.v3.json
+# Settings of CodeRabbit, which reviews pull requests. See docs/architecture/quality-gate.md.
+# They replace the settings on coderabbit.ai. Only what differs from the defaults is here.
+version: 3
+reviews:
+  behavior:
+    code_guidelines:
+      # CodeRabbit finds CLAUDE.md by itself. It would apply these docs only to the files of their own folder.
+      filePatterns:
+        - files: docs/architecture/counting.md
+          applyTo: "src/**, tests/**"
+        - files: docs/architecture/public-interface.md
+          applyTo: "src/**, pyproject.toml"
+        - files: docs/architecture/quality-gate.md
+          applyTo: ".github/workflows/**, .pre-commit-config.yaml"
+  output:
+    summary:
+      # In CodeRabbit's own comment, not in the pull request's description.
+      placement: walkthrough
+    metadata:
+      reviewers:
+        # The project has one maintainer.
+        mode: "off"
