@@ -1,0 +1,5 @@
+# Only what the Dockerfile copies: the source comes from the bind mount.
+*
+!README.md
+!pyproject.toml
+!uv.lock

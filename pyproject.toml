@@ -1,21 +1,44 @@
 [project]
 name = "pytest-work-budget"
-# A placeholder until the build takes the version from the git tag (docs/architecture/versioning.md).
-version = "0.0.0"
+# The build takes the version from the Git tag (docs/architecture/versioning.md).
+dynamic = ["version"]
 description = "Limits how much work code does in pytest tests, by counting calls and subprocesses instead of measuring time."
+readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = ["pytest>=8.4"]
+
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.build.targets.sdist]
+# What a user needs: without this, the working notes and the agents' files would go in too.
+only-include = ["src", "README.md", "LICENSE"]
 
 [dependency-groups]
 dev = [
+    {include-group = "tests"},
     "pyrefly==1.4.0",
     "ruff==0.17.3",
 ]
+tests = [
+    "anyio>=4.16.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "pytest-xdist>=3.9.0",
+]
+# The two tested pytest versions. compose.yaml gives each test service one of them.
+pytest-oldest = [{include-group = "tests"}, "pytest==8.4.0"]
+pytest-newest = [{include-group = "tests"}, "pytest>=9.2.0"]
 
 [tool.uv]
 required-version = ">=0.13.7"
 exclude-newer = "14 days"
+conflicts = [[{group = "pytest-oldest"}, {group = "pytest-newest"}]]
 
 [tool.ruff]
 # Rules come from ruff-base.toml; what a project may set here: docs/architecture/ruff-rules.md.
@@ -23,3 +46,37 @@ extend = "ruff-base.toml"
 
 [tool.pyrefly]
 preset = "strict"
+project-includes = ["src", "tests"]
+# Test files import the helper modules next to them, as pytest lets them.
+search-path = ["tests"]
+# The lowest version of requires-python.
+python-version = "3.12"
+
+# Not `[tool.pytest]`, which pytest 8.4 does not read.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Spread the tests over pytest-xdist processes. `-n 0` turns it off, such as to debug.
+addopts = ["-n", "auto"]
+filterwarnings = ["error"]
+# pytest-asyncio warns when this is unset. The value is the default that it announces.
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    # The test groups, by importance.
+    "main_case: normal use, security, or an edge case whose failure does real harm",
+    "side_case: can happen in normal use, but a failure does little harm",
+    "rare_case: happens only when someone breaks the setup on purpose",
+]
+
+# Read when coverage is on: compose.yaml turns it on for a run of the full suite.
+[tool.coverage.run]
+source = ["src"]
+data_file = ".coverage-reports/.coverage"
+# Paths relative to the repo root, so that `diff-cover` matches them from any checkout.
+relative_files = true
+
+[tool.coverage.xml]
+output = ".coverage-reports/coverage.xml"
+
+[tool.coverage.report]
+# Lists files that no test imports at 0% also in folders without `__init__.py`. Otherwise the report leaves them out.
+include_namespace_packages = true

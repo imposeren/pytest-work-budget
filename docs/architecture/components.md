@@ -16,12 +16,18 @@ The parts of the project, used in docs' `components` field and as [mirrored path
 How components work in general, and the components every project has (`docs-system`, `agents`): [meta/vocabulary.md](../meta/vocabulary.md).
 Add a component here in the same change that first uses it.
 
-A project adds its own components in sections, e.g. **Product** (the parts users see and talk about) and **Project infrastructure** (the machinery around the code), one table row per component: its name (lowercase, `-`-separated, `/` for a sub-part such as `payments/card`) and a one-line meaning.
+## The package
+
+| Component | Meaning |
+| -- | -- |
+| `budgets` | Limits on the work of a block or of a whole test, and how they are judged. |
+| `growth-tests` | Tests that run at several sizes, and the rules for how a count may grow. |
+| `counters` | What is counted and how: the interface of a counter and the built-in counters. |
 
 ## Project infrastructure
 
 | Component | Meaning |
 | -- | -- |
 | `quality-gate` | Pre-commit checks, CI and review. |
-| `dev-environment` | Local development setup (docker compose). |
+| `dev-environment` | Local development setup (Docker Compose). |
 | `deploy` | Releasing and deploying the project. |

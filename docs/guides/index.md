@@ -18,4 +18,7 @@ What belongs here: [meta/layers.md](../meta/layers.md#guides); template: [meta/t
 
 ## Docs in this folder
 
+- [Limit the work of a test](limit-the-work-of-a-test.md) — How to write a work budget, choose its limits and see that it counts the right thing.
+- [Check how work grows](check-how-work-grows.md) — How to write a growth test, which runs the same code with inputs of different sizes.
+- [Write your own counter](write-your-own-counter.md) — How to count another kind of work, such as SQL queries.
 - [Set up your machine to contribute](contributor-setup.md) — One-time machine setup: host tools, commit hooks and daily use.

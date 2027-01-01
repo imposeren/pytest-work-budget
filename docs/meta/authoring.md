@@ -92,7 +92,7 @@ A term has one **home**, where it is defined in full: the "Terms" section of the
 - A term used in more than one part or layer may also have a glossary entry: one clause and a link to its home.
 - A term without a home, such as a tool's name, is defined in the glossary itself.
 
-Glossary entries go to the right glossary in the same change: [meta/glossary.md](glossary.md) (documentation terms), [behavior/glossary.md](../behavior/glossary.md) (product terms), [architecture/glossary.md](../architecture/glossary.md) (technical terms and tools).
+Glossary entries go to the right glossary in the same change: [meta/glossary.md](glossary.md) (documentation terms), [architecture/glossary.md](../architecture/glossary.md) (technical terms and tools).
 
 ## Line breaks
 

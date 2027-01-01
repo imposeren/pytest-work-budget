@@ -23,4 +23,5 @@ The project's own lines go under "This project".
 
 ## This project
 
-None yet.
+- **No `behavior`, `scenarios` and `ui` layers:** their content is in the guides and in the docstrings of the public names (`docs/index.md`, "Where the rules are").
+  There is no glossary of product terms.

@@ -1,35 +1,48 @@
 ---
 title: Architecture
-summary: Technical overview of the project — its solution strategy and the entry point to its technical design.
+summary: Technical overview of the package — its solution strategy and the entry point to its technical design.
 layer: architecture
-status: specified
+status: implemented
 components: []
 tags: [overview, architecture]
 related:
-  - behavior/index.md
+  - architecture/counting.md
+  - architecture/public-interface.md
   - architecture/decisions/index.md
 ---
 
 # Architecture
 
-So far the architecture layer covers the **project's own machinery**: how documentation is checked and built, how quality is gated, how developers run things, and how releases are versioned.
-The **application architecture** is added as behavior and scenario docs are written, at the paths that [meta/structure.md](../meta/structure.md#mirrored-paths) gives an architecture doc.
+`pytest-work-budget` is a Python package that a project installs next to `pytest` and imports in its tests.
+Its built-in counters count work with events that Python itself sends, and the package [judges the counts](counting.md) when a block or a test ends.
+The other docs of this layer cover [the public interface](public-interface.md) and the machinery of this repo: docs, checks, development environment and releases.
 
 ## Solution strategy
 
+- **Counting only observes.**
+  The built-in counters get their counts from Python's own events, and the package never replaces a function of the code under test ([PWB-0001](decisions/PWB-0001-sys-monitoring-for-function-calls.md), [PWB-0002](decisions/PWB-0002-audit-hook-for-subprocesses.md)).
+- **No clock.**
+  No part of the package reads the time, so a test's result does not depend on the machine.
+- **A small interface for counters.**
+  Budgets and growth tests know a counter only through `WorkCounter`, and the built-in counters are its first implementations ([counting.md](counting.md#counters-tallies-and-limits)).
+- **A library, and no `pytest` plugin.**
+  Tests import what they use, and nothing hooks into `pytest` ([PWB-0004](decisions/PWB-0004-pytest-as-the-test-framework.md)).
 - **Documentation first.**
-  Docs are the spec; code follows ([meta/](../meta/index.md)).
-- **Docker everywhere.**
-  Every task — dev, tests, docs, CI steps — runs in containers defined in the repo ([dev-environment.md](dev-environment.md)).
+  Docs are the spec, and code follows them ([meta/](../meta/index.md)).
+- **Docker for the project's services and tools.**
+  The docs tools, the tests and the project's own services run in containers defined in the repo ([dev-environment.md](dev-environment.md)).
+  The commit hooks run with `prek` on the host ([BASE-0002](decisions/BASE-0002-quality-gate-no-mistakes-and-prek.md)).
 - **Few dependencies in custom tooling.**
-  Reach for an established library before writing code; keep custom scripts small.
+  Reach for an established library before writing code, and keep custom scripts small.
 
 ## Docs in this folder
 
+- [Counting and judging](counting.md) — How counters run while a block is open, and how budgets and growth tests judge the counts.
+- [The public interface](public-interface.md) — What the projects that use the package can rely on.
 - [Docs tooling](docs-tooling.md) — How docs are checked, rendered with per-doc history, and served, by `docspecsite`.
-- [Quality gate](quality-gate.md) — How every change is checked: the review against its spec, commit hooks and CI.
+- [Quality gate](quality-gate.md) — How every change is checked: the review against its spec, commit hooks and the full checks before a release.
 - [Ruff rules](ruff-rules.md) — The Ruff rules every Python file is checked against, and how the project adapts them.
-- [Development environment](dev-environment.md) — docker compose as the single entry point, and what the host needs.
+- [Development environment](dev-environment.md) — Docker Compose as the single entry point, and what the host needs.
 - [Versioning and releases](versioning.md) — Release versions (SemVer tied to the public interface) and where they are defined.
 - [Architecture decision records](decisions/index.md) — Architecture decision records ([ADRs](../meta/glossary.md#adr)).
 - [Components](components.md) — The list of components (front-matter values and path segments).

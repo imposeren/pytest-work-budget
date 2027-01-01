@@ -1,5 +1,37 @@
 # Development environment entry point. See docs/architecture/dev-environment.md.
+x-tests: &tests
+  # Docker Compose does not rebuild an existing image, so a changed uv.lock would go unnoticed.
+  pull_policy: build
+  profiles: [tests]
+  user: "${UID:-1000}:${GID:-1000}"
+  working_dir: /repo
+  init: true
+  command: ["pytest"]
+  volumes:
+    - .:/repo
+
 services:
+  # Images are named after the project, so each checkout has its own and removing a worktree's leaves the others.
+  tests-py312:
+    <<: *tests
+    build:
+      context: .
+      args:
+        PYTHON_VERSION: "3.12"
+        PYTEST_GROUP: pytest-oldest
+    image: ${COMPOSE_PROJECT_NAME}-tests:py312
+
+  tests-py314:
+    <<: *tests
+    build:
+      context: .
+      args:
+        PYTHON_VERSION: "3.14"
+        PYTEST_GROUP: pytest-newest
+    image: ${COMPOSE_PROJECT_NAME}-tests:py314
+    # The full suite, with its coverage. `pytest <path>` in place of this command measures nothing.
+    command: ["pytest", "--cov", "--cov-report=xml"]
+
   docs:
     build:
       # Keep the tag equal to the docspecsite rev in .pre-commit-config.yaml.

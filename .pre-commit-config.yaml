@@ -1,9 +1,10 @@
 # Commit hooks, run by prek. See docs/architecture/quality-gate.md.
-# mdformat, docs-check, Ruff, uv, Pyrefly run in environments prek creates; docs-check comes
+# mdformat, docs-check, Ruff and uv run in environments prek creates. docs-check comes
 # from docspecsite's repo, pinned to the same tag as compose.yaml.
-# commit-msg: for checks a project adds that skip `wip:` commits (docs/architecture/quality-gate.md).
+# Pyrefly runs in a test container, which has the project's packages.
+# commit-msg: for checks that skip `wip:` commits (docs/architecture/quality-gate.md).
 # Such a hook gets no file names, so it checks the whole project and needs `always_run: true`.
-# `prek run` leaves out commit-msg hooks, so CI runs such a check as a step of its own.
+# `prek run` leaves out commit-msg hooks, so such a check also gets an entry in the `manual` stage.
 default_install_hook_types: [pre-commit, commit-msg]
 # Hooks without `stages` run on the commit and by hand, not again at commit-msg.
 default_stages: [pre-commit, manual]
@@ -28,15 +29,6 @@ repos:
       - id: uv-lock
         args: [--check]
 
-  - repo: https://github.com/pyrefly-org/pyrefly-pre-commit
-    rev: 1.4.0 # keep equal to the pyrefly pin
-    hooks:
-      # Sees only the standard library and the project's own code: its environment holds
-      # Pyrefly alone. Once the project has third-party dependencies, switch it to
-      # `language: system` with the project's own Pyrefly (the pin in pyproject.toml),
-      # which runs where those dependencies are installed, on the host or in a container.
-      - id: pyrefly-check
-
   - repo: https://github.com/hukkin/mdformat
     rev: 1.0.0
     hooks:
@@ -50,6 +42,42 @@ repos:
 
   - repo: local
     hooks:
+      # Final commits only: skips a commit whose message starts with wip: (docs/architecture/quality-gate.md).
+      - id: pyrefly-check
+        name: pyrefly check
+        stages: [commit-msg]
+        always_run: true
+        language: system
+        entry: sh -c 'head -n 1 "$1" | grep -q "^wip:" || exec docker compose run --rm --quiet-build tests-py312 pyrefly check' --
+
+      # The same check by hand.
+      # The files beside the code are here because an update of a package or of Python, or Pyrefly's
+      # settings, can bring a type error.
+      - id: pyrefly-check
+        name: pyrefly check
+        stages: [manual]
+        language: system
+        entry: docker compose run --rm --quiet-build tests-py312 pyrefly check
+        pass_filenames: false
+        files: &code-files ^((src|tests)/|(pyproject\.toml|uv\.lock|Dockerfile|\.dockerignore|compose\.yaml)$)
+
+      # Never run on a commit: docs/architecture/quality-gate.md, "prek (on commit)".
+      - id: tests-py312
+        name: tests on Python 3.12
+        stages: [manual]
+        language: system
+        entry: docker compose run --rm --quiet-build tests-py312
+        pass_filenames: false
+        files: *code-files
+
+      - id: tests-py314
+        name: tests on Python 3.14
+        stages: [manual]
+        language: system
+        entry: docker compose run --rm --quiet-build tests-py314
+        pass_filenames: false
+        files: *code-files
+
       - id: no-fixed-config-dir
         name: config directory via $CLAUDE_CONFIG_DIR
         language: pygrep

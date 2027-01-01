@@ -3,7 +3,7 @@ title: "BASE-0002: Quality gate — review before commit, prek on commit, CI aft
 summary: Changes pass a review against their specs before commit, prek hooks on commit and CI after the push, with no push gate.
 layer: architecture
 status: specified
-milestone: foundation
+milestone: later
 priority: must
 decision: accepted
 date: 2026-11-16
