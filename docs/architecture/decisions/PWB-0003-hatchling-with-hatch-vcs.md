@@ -5,7 +5,6 @@ layer: architecture
 status: implemented
 milestone: first-release
 priority: must
-decision: accepted
 date: 2026-12-31
 components: [deploy, dev-environment]
 tags: [adr, python, packaging, versioning]
