@@ -2,7 +2,7 @@
 title: "BASE-0005: Semantic versions tied to public-interface compatibility, defined only by git tags"
 summary: Releases get semantic versions tied to the compatibility of the project's public interface, defined only by git tags.
 layer: architecture
-status: specified
+status: implemented
 decision: accepted
 date: 2026-11-16
 components: [deploy]

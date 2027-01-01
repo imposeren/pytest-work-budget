@@ -95,8 +95,8 @@ When a change edits an older test without a group, move it into its group's sect
 
 Coverage report: `.coverage-reports/coverage.xml`, written by the full suite on Python 3.14, `docker compose run --rm tests-py314` without a command of its own.
 
-Status: the first release is built and not tagged yet.
-`docker compose run --rm docs list --status specified` lists what is left of the first release.
+Status: `v0.1.0` is released.
+`docker compose run --rm docs list --status specified` lists the docs whose content is not built yet.
 
 ## Agents and skills
 

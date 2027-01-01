@@ -2,7 +2,7 @@
 title: Versioning and releases
 summary: How the project's releases are versioned — what a version number means and where it is defined.
 layer: architecture
-status: specified
+status: implemented
 components: [deploy]
 tags: [versioning, releases, semver]
 related:
