@@ -1,0 +1,8 @@
+# The review rules that this repo turns on.
+[code]
+# `test-groups`: tests grouped by importance, the markers are registered in pyproject.toml.
+extend-select = ["common", "python", "test-groups"]
+
+[design]
+# `extra`: the review rules of the docs template's method.
+extend-select = ["common", "extra"]
