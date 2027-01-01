@@ -2,7 +2,7 @@
 title: The public interface
 summary: What the projects that use the package can rely on, and how the package is laid out and delivered.
 layer: architecture
-status: implemented
+status: [implemented, changed]
 milestone: first-release
 priority: must
 components: [budgets, growth-tests, counters, deploy]
@@ -16,6 +16,7 @@ related:
   - architecture/decisions/PWB-0002-audit-hook-for-subprocesses.md
   - architecture/decisions/PWB-0003-hatchling-with-hatch-vcs.md
   - architecture/decisions/PWB-0004-pytest-as-the-test-framework.md
+  - architecture/decisions/PWB-0005-publish-to-pypi-from-a-tag.md
 ---
 
 # The public interface
@@ -40,11 +41,13 @@ The wording of messages is not protected, so tests should not compare it.
 
 ### The built package
 
+> **Changed, not built yet.** The package is not on PyPI yet, and installs from the repo's Git URL at a release tag.
+> **Milestone:** `pypi-release`
+
 - Hatchling builds it, with the version from the Git tag ([PWB-0003](decisions/PWB-0003-hatchling-with-hatch-vcs.md)).
 - The source distribution holds `src`, the README, the license and the files that Hatchling adds, such as `pyproject.toml`.
 - It carries types (`py.typed`).
-- It is not on PyPI, the public index of Python packages.
-  Other projects install it from the repo's Git URL at a release tag.
+- It is on PyPI, the public index of Python packages, and installs by its name, `pytest-work-budget` ([PWB-0005](decisions/PWB-0005-publish-to-pypi-from-a-tag.md)).
 
 ## Settings and limits
 

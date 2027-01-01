@@ -43,14 +43,15 @@ Why the setup looks like this: [architecture/dev-environment.md](../architecture
 - Commit as usual, and the hooks run automatically.
 - Before committing, get the change reviewed against its docs ([architecture/quality-gate.md](../architecture/quality-gate.md#review-before-commit)).
 - Push to `origin` as usual.
-- Until the project has CI, run the [full checks](#full-checks) when that section says to.
+- To get CodeRabbit's opinion on a pull request, comment `@coderabbitai review` on it ([what it does](../architecture/quality-gate.md#coderabbit-on-a-pull-request)).
+- Before a branch without a pull request is merged, run the [full checks](#full-checks).
 - To read the docs as a site: `docker compose run --rm docs-build && docker compose up docs-serve`, then open http://127.0.0.1:8071.
   `docker compose run --rm docs build --include-worktree` shows uncommitted edits.
 - After a rebase, run `prek run --from-ref <base> --to-ref HEAD`, which checks every file that the branch changed ([why](../architecture/quality-gate.md#prek-on-commit)).
 
 ## Full checks
 
-Until the project has [CI](../architecture/quality-gate.md#ci-after-push), run this command by hand before a branch is merged and before a release:
+Run this command by hand before a branch without a pull request is merged, because [CI](../architecture/quality-gate.md#ci-after-push) checks only pull requests and `main`:
 
 ```
 prek run --hook-stage manual --all-files
@@ -69,7 +70,7 @@ It runs:
 ## If something goes wrong
 
 - Hooks fail on files you didn't touch: run `prek run --all-files` on a clean `main` to see whether the problem is already there.
-- A commit made with `--no-verify` skips the hooks, and until the project has CI, nothing checks it before the [full checks](#full-checks).
-  Run `prek run --all-files` by hand.
+- A commit made with `--no-verify` skips the hooks, and nothing checks it until [CI](../architecture/quality-gate.md#ci-after-push) runs on its pull request or on `main`.
+  Run the [full checks](#full-checks) by hand.
 - A docs command stops with "Permission denied" for a file in `site/` or `.docspecsite-cache/`, or one of those folders belongs to another user: the container ran under another user ID than yours.
   Add the two lines to `.env` as in [Steps](#steps), give those folders back with `sudo chown -R "$(id -u):$(id -g)" <folder>`, and run the command again.

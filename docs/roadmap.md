@@ -19,12 +19,11 @@ Milestone IDs (the values used in the `milestone` field) never change once used.
 | -- | -- |
 | `foundation` | The project's machinery works: docs tooling, development environment and quality gate. |
 | `first-release` | A test can limit the work of a block of code, or check how the work grows with the input. |
+| `pypi-release` | The package installs from PyPI by name, and every change to `main` is checked. |
 | `later` | Wanted or maybe wanted, not prioritized yet, as the list below the table says. |
 
 The `later` row in detail:
 
 - A counter for HTTP requests.
-- CI, the automatic checks after every push ([BASE-0002](architecture/decisions/BASE-0002-quality-gate-no-mistakes-and-prek.md)).
-- Publishing on PyPI, the public index of Python packages.
 
 What `later` means, and when an item leaves it, is in [meta/lifecycle.md](meta/lifecycle.md#the-later-milestone).

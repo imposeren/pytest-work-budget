@@ -2,8 +2,8 @@
 title: "BASE-0002: Quality gate — review before commit, prek on commit, CI after push"
 summary: Changes are reviewed against their specs before they are committed, and automatic checks back the review up, with no push gate.
 layer: architecture
-status: specified
-milestone: later
+status: implemented
+milestone: pypi-release
 priority: must
 date: 2026-11-16
 components: [quality-gate]

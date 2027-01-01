@@ -2,7 +2,7 @@
 title: External platforms
 summary: Hand-written reference facts about the third-party platforms the project depends on.
 layer: reference
-status: draft
+status: implemented
 components: []
 tags: [overview, reference, integration]
 related:
@@ -15,8 +15,10 @@ Facts about third-party platforms, written by hand from the platforms' own docum
 Each fact links to its source and states when it was last checked, because platforms change.
 Integration designs (in architecture) build on these facts.
 
-> Not written yet. Each platform gets a doc at a path matching the component that integrates it.
+Each platform has a doc named after it.
 
 ## Docs in this folder
 
-_No docs yet._
+- [CodeRabbit](coderabbit.md) — What the review of pull requests depends on in CodeRabbit, such as how a review starts.
+- [GitHub Actions](github-actions.md) — What CI and publishing depend on in GitHub Actions, such as how workflows start.
+- [PyPI](pypi.md) — What publishing the package depends on in PyPI, such as trusted publishing.

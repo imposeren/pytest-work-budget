@@ -28,6 +28,6 @@ Add a component here in the same change that first uses it.
 
 | Component | Meaning |
 | -- | -- |
-| `quality-gate` | Review, commit hooks and, once the project has it, CI. |
+| `quality-gate` | Review, commit hooks and CI. |
 | `dev-environment` | Local development setup (Docker Compose). |
 | `deploy` | Releasing and deploying the project. |

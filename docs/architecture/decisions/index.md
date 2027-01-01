@@ -24,7 +24,7 @@ Each line gives the value of the ADR's `status` field, then its title ([meta/lif
 ### BASE — from the template
 
 - [BASE-0001](BASE-0001-docs-checked-and-rendered-by-docspecsite.md) — implemented — Docs are checked and rendered by docspecsite
-- [BASE-0002](BASE-0002-quality-gate-no-mistakes-and-prek.md) — specified — Quality gate: review before commit, prek on commit, CI after push
+- [BASE-0002](BASE-0002-quality-gate-no-mistakes-and-prek.md) — implemented — Quality gate: review before commit, prek on commit, CI after push
 - [BASE-0003](BASE-0003-docker-compose-as-entry-point.md) — implemented — docker compose as the single entry point
 - [BASE-0004](BASE-0004-mdformat-for-markdown.md) — implemented — mdformat for Markdown
 - [BASE-0005](BASE-0005-semver-from-git-tags.md) — implemented — Semantic versions tied to public-interface compatibility, defined only by git tags
@@ -36,6 +36,9 @@ Each line gives the value of the ADR's `status` field, then its title ([meta/lif
 - [PWB-0002](PWB-0002-audit-hook-for-subprocesses.md) — implemented — An audit hook counts started subprocesses
 - [PWB-0003](PWB-0003-hatchling-with-hatch-vcs.md) — implemented — Hatchling with hatch-vcs as the build backend
 - [PWB-0004](PWB-0004-pytest-as-the-test-framework.md) — implemented — pytest as the test framework, used as a library
+- [PWB-0005](PWB-0005-publish-to-pypi-from-a-tag.md) — specified — Publish to PyPI from a tag, with trusted publishing
+- [PWB-0006](PWB-0006-github-actions-as-the-ci-system.md) — implemented — GitHub Actions as the CI system
+- [PWB-0007](PWB-0007-coderabbit-reviews-pull-requests.md) — implemented — CodeRabbit reviews pull requests
 
 ### PYRF — Pyrefly option
 

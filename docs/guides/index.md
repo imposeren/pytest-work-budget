@@ -2,7 +2,7 @@
 title: Guides
 summary: Step-by-step procedures for common development and operations tasks on the project.
 layer: guides
-status: implemented
+status: [implemented, specified]
 components: []
 tags: [overview, guides]
 related:
@@ -22,3 +22,10 @@ What belongs here is in [meta/layers.md](../meta/layers.md#guides), and a new gu
 - [Check how work grows](check-how-work-grows.md) — How to write a growth test, which runs the same code with inputs of different sizes.
 - [Write your own counter](write-your-own-counter.md) — How to count another kind of work, such as SQL queries.
 - [Set up your machine to contribute](contributor-setup.md) — One-time machine setup: host tools, commit hooks and daily use.
+
+### Releases
+
+> **Not built yet.**
+> **Milestone:** `pypi-release`, `must`
+
+- [Release a version](release-a-version.md) — How to publish a new version on PyPI, and what to do when that fails.

@@ -32,6 +32,7 @@ The other docs of this layer cover [the public interface](public-interface.md) a
 - **Docker for the project's services and tools.**
   The docs tools, the tests and the project's own services run in containers defined in the repo ([dev-environment.md](dev-environment.md)).
   What runs on the host instead, such as the commit hooks, is in [dev-environment.md](dev-environment.md#host-requirements).
+  CI, the automatic checks on GitHub, runs the tests outside the containers, against the built package ([PWB-0006](decisions/PWB-0006-github-actions-as-the-ci-system.md)).
 - **Few dependencies in custom tooling.**
   Reach for an established library before writing code, and keep custom scripts small.
 
@@ -43,7 +44,7 @@ The other docs of this layer cover [the public interface](public-interface.md) a
 - [Quality gate](quality-gate.md) — How every change is checked on its way into the project, by people, agents and automatic checks.
 - [Ruff rules](ruff-rules.md) — The Ruff rules every Python file is checked against, and how the project adapts them.
 - [Development environment](dev-environment.md) — Docker Compose as the single entry point, and what the host needs.
-- [Versioning and releases](versioning.md) — Release versions (SemVer tied to the public interface) and where they are defined.
+- [Versioning and releases](versioning.md) — How releases are versioned and published.
 - [Architecture decision records](decisions/index.md) — Architecture decision records ([ADRs](../meta/glossary.md#adr)).
 - [Components](components.md) — The list of components (front-matter values and path segments).
 - [Review checklist](review-checklist.md) — draft: kinds of change that need a step no tool can detect, with what each requires.
